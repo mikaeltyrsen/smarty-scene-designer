@@ -1,0 +1,7 @@
+# Verified HA runtime. Python 3.13 or 3.14.
+homeassistant==2026.2.3
+# Bound transitive Bluetooth dependencies to this HA release's crypto generation.
+habluetooth==5.2.0
+bluetooth-data-tools==1.28.2
+pytest>=8,<10
+pytest-asyncio>=1,<2

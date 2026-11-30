@@ -1,0 +1,30 @@
+# Verification
+
+Verified on November 30, 2026.
+
+## Automated
+
+- TypeScript strict checking and Vite production build pass.
+- 16 independent model tests pass: brightness/temperature tolerance boundaries, color-mode checks, circular hue, near-white colors, ignored off-state attributes, unavailable/missing values, master aggregation, latest-child resolution, immutable expansion, input validation, duplicate names, shared-light conflicts, and invalid references/off actions.
+- 9 runtime tests pass against Home Assistant 2026.2.3: actual Store persistence/reload, stale-revision rejection, failed-save atomicity, scene and switch service calls, matching after manual changes, unavailable-device preflight, referenced-scene deletion protection, admin authorization, native entity registration, dynamic add/remove, switch membership changes, stable IDs after rename, and scene activation timestamps.
+- The isolated Python environment reports no broken dependencies.
+- CI repeats the frontend/model checks, verifies the committed frontend bundle, and runs the Home Assistant runtime tests on Linux.
+
+The runtime suite uses a real HA core, registries, storage and entity platforms, with captured device service handlers. It does not send commands to physical devices. HA 2026.2.3 emits one upstream aiohttp inheritance deprecation warning.
+
+## Browser
+
+Verified through the local demo:
+
+- Empty-name validation, selecting lights, choosing color mode, configuring an optional switch, and saving a room scene.
+- Activating the scene produces matching status; a simulated manual light change clears it.
+- Creating a master with two selected rooms, leaving others unchanged, activating it, and seeing the master match.
+- Search, room navigation, settings, demo reset, and saved demo data across reloads.
+- Both light and dark appearances; room-card and editor layouts at phone and desktop widths. No horizontal page overflow observed at the tested 390px and 1440px viewport widths.
+- No browser console errors observed.
+
+Screenshots: [dark](dark-theme.jpg), [light](light-theme.jpg).
+
+## Remaining checks on an installed home
+
+This version has not been installed on the owner's running Home Assistant instance. Confirm the config-flow/sidebar installation on that instance, theme inheritance with the chosen HA theme, actual device transitions/color reporting, and behavior with vendor-specific group light entities. HACS custom-repository installation has been packaged but has not been exercised through a live HACS instance.
