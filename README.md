@@ -19,17 +19,30 @@ Saving a scene does **not** change lights. **Activate** applies it. The design p
 
 ## Install
 
-Home Assistant **2025.7 or newer** is required. This is a custom integration, not a Supervisor app or a dashboard card.
+Home Assistant **2025.7 or newer** is required. Smarty Scene Designer is a **custom integration with a sidebar panel**.
 
-### HACS custom repository
+**If you see “not a valid app repository,” you are in the Apps store.** Install this repository through **Marketplace** or **HACS**, using the steps below. The Apps store accepts separately packaged container applications, not `custom_components` integrations.
 
-1. In HACS, open **Custom repositories**.
+### Marketplace — Home Assistant 2026.11 and newer
+
+1. Open **Settings → Marketplace → Add from link**.
+2. Enter `https://github.com/mikaeltyrsen/smarty-scene-designer` (without a backslash before the colon).
+3. Select **Add**. If asked for the content type, choose **Integration**.
+4. Open **Smarty Scene Designer** and select **Install**. Follow any restart prompt.
+5. Complete the integration setup when offered, or go to **Settings → Devices & services → Add integration → Smarty Scene Designer**.
+6. Open **Scene Designer** in the sidebar.
+
+Marketplace may ask you to connect GitHub before adding a custom repository. See [Home Assistant's custom-repository instructions](https://www.home-assistant.io/integrations/marketplace/#custom-repositories).
+
+### HACS — older Home Assistant versions
+
+1. Open **HACS** in the sidebar, then **⋮ → Custom repositories**.
 2. Add `https://github.com/mikaeltyrsen/smarty-scene-designer` as an **Integration**.
 3. Download **Smarty Scene Designer** and restart Home Assistant.
 4. Go to **Settings → Devices & services → Add integration** and search for **Smarty Scene Designer**.
 5. Confirm setup, then open **Scene Designer** in the sidebar.
 
-The frontend is prebuilt and included in the repository. Users do not need Node.js. This repository is structured for HACS custom installation; it has not been submitted to the default HACS catalog.
+The frontend is prebuilt and included in the repository. Users do not need Node.js. This repository uses the custom-integration layout accepted by Marketplace/HACS; it has not been submitted to the default catalog. Installation through a live Marketplace/HACS instance has not yet been verified.
 
 ### Manual installation
 
