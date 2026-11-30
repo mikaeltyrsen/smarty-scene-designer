@@ -186,3 +186,13 @@ class RuntimeTests(unittest.IsolatedAsyncioTestCase):
         for domain, component in components.items():
             self.assertEqual(len(list(component.entities)),0)
             self.assertIsNone(er.async_get(self.hass).async_get_entity_id(domain,DOMAIN,f"cozy_{domain}"))
+
+    async def test_missing_attribute_can_be_repaired_by_activation(self):
+        await self.manager.async_save(self.raw,0)
+        self.hass.states.async_set("light.test_lamp","on",{})
+        scene=SmartyScene(self.manager,"cozy","scene")
+        scene.hass=self.hass
+        self.assertEqual(self.manager.status("cozy")["state"],"unavailable")
+        self.assertTrue(scene.available)
+        await scene.async_activate()
+        self.assertEqual(self.calls[-1].service,"apply")

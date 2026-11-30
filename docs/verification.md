@@ -6,7 +6,7 @@ Verified on November 30, 2026.
 
 - TypeScript strict checking and Vite production build pass.
 - 16 independent model tests pass: brightness/temperature tolerance boundaries, color-mode checks, circular hue, near-white colors, ignored off-state attributes, unavailable/missing values, master aggregation, latest-child resolution, immutable expansion, input validation, duplicate names, shared-light conflicts, and invalid references/off actions.
-- 9 runtime tests pass against Home Assistant 2026.2.3: actual Store persistence/reload, stale-revision rejection, failed-save atomicity, scene and switch service calls, matching after manual changes, unavailable-device preflight, referenced-scene deletion protection, admin authorization, native entity registration, dynamic add/remove, switch membership changes, stable IDs after rename, and scene activation timestamps.
+- 10 runtime tests pass against Home Assistant 2026.2.3: actual Store persistence/reload, stale-revision rejection, failed-save atomicity, scene and switch service calls, matching after manual changes, unavailable-device preflight, referenced-scene deletion protection, admin authorization, native entity registration, dynamic add/remove, switch membership changes, stable IDs after rename, scene activation timestamps, and reapplying scenes to repair missing reported attributes.
 - The isolated Python environment reports no broken dependencies.
 - CI repeats the frontend/model checks, verifies the committed frontend bundle, and runs the Home Assistant runtime tests on Linux.
 
