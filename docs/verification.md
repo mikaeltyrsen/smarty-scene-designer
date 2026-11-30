@@ -5,6 +5,7 @@ Verified on November 30, 2026.
 ## Automated
 
 - TypeScript strict checking and Vite production build pass.
+- 3 frontend tests cover valid UUID generation without `crypto.randomUUID`, UUID version/variant bits, and the native secure-context path.
 - 16 independent model tests pass: brightness/temperature tolerance boundaries, color-mode checks, circular hue, near-white colors, ignored off-state attributes, unavailable/missing values, master aggregation, latest-child resolution, immutable expansion, input validation, duplicate names, shared-light conflicts, and invalid references/off actions.
 - 10 runtime tests pass against Home Assistant 2026.2.3: actual Store persistence/reload, stale-revision rejection, failed-save atomicity, scene and switch service calls, matching after manual changes, unavailable-device preflight, referenced-scene deletion protection, admin authorization, native entity registration, dynamic add/remove, switch membership changes, stable IDs after rename, scene activation timestamps, and reapplying scenes to repair missing reported attributes.
 - The isolated Python environment reports no broken dependencies.
@@ -24,6 +25,8 @@ Verified through the local demo:
 - No browser console errors observed.
 
 Screenshots: [dark](dark-theme.jpg), [light](light-theme.jpg).
+
+For 0.1.1, tested the old and updated production bundles on an HTTP origin with `isSecureContext === false` and no `crypto.randomUUID`. The old bundle failed to open New scene with a TypeError. The updated bundle opened and saved both room and master scenes, and reopened the saved room scene for editing without new console errors.
 
 ## Remaining checks on an installed home
 

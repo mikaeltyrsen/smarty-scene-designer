@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.1
+
+Fix New scene and New master doing nothing when Home Assistant is opened over local HTTP. Scene IDs now use a cryptographically random UUID fallback when the browser does not expose `crypto.randomUUID`. Editor-opening failures display an error instead of failing silently. The panel module URL is versioned to load the updated frontend after updating and restarting Home Assistant.
+
 ## 0.1.0
 
 Initial version: Home Assistant sidebar panel, room/master scene editors, native scene entities, live matching binary sensors, optional switches with explicit off actions, persistent storage, admin-only editing, light/dark themes, responsive layouts, JSON reference export, and an isolated interactive demo.

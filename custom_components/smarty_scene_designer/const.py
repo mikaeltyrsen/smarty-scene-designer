@@ -1,7 +1,7 @@
 """Integration constants."""
 DOMAIN = "smarty_scene_designer"
 NAME = "Smarty Scene Designer"
-VERSION = "0.1.0"
+VERSION = "0.1.1"
 PLATFORMS = ["scene", "binary_sensor", "switch"]
 SIGNAL_UPDATE = f"{DOMAIN}_update"
 PANEL_URL = "smarty-scene-designer"
