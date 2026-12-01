@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.7
+
+Polish mobile scene filters with equal-width segments, larger touch targets, and concise All, Room, Master, Active labels. Desktop keeps Room scenes and Master scenes. The Active filter shows scenes whose status is On.
+
 ## 0.1.6
 
 Shorten the overview counters to scenes, rooms, and on, using the actual counts and singular scene/room where appropriate.
