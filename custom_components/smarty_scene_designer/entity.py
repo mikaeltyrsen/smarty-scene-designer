@@ -59,7 +59,7 @@ class SmartyEntity(Entity):
         area = scene.get("area_id", "master")
         object_id = slugify(f"smarty_{area}_{scene['name']}")
         self.entity_id = f"{platform}.{object_id}{'_matching' if platform == 'binary_sensor' else ''}"
-        self._attr_device_info = {"identifiers": {(DOMAIN, DOMAIN)}, "name": NAME, "manufacturer": "Smarty", "model": "Scene Designer", "entry_type": "service"}
+        self._attr_device_info = {"identifiers": {(DOMAIN, DOMAIN)}, "name": NAME, "manufacturer": "Smarty", "model": "Scenes", "entry_type": "service"}
 
     @property
     def definition(self):

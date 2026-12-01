@@ -14,7 +14,7 @@ from .const import DOMAIN
 @callback
 def ws_get(hass, connection, msg):
     if DOMAIN not in hass.data:
-        connection.send_error(msg["id"], "not_loaded", "Scene Designer is not loaded")
+        connection.send_error(msg["id"], "not_loaded", "Smarty Scenes is not loaded")
         return
     connection.send_result(msg["id"], hass.data[DOMAIN].snapshot())
 

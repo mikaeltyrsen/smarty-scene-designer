@@ -1,4 +1,4 @@
-"""Smarty Scene Designer integration and sidebar panel."""
+"""Smarty Scenes integration and sidebar panel."""
 from pathlib import Path
 from homeassistant.components import frontend, panel_custom
 from homeassistant.components.http import StaticPathConfig
@@ -8,6 +8,9 @@ from .websocket import async_register
 
 
 async def async_setup_entry(hass, entry):
+    # Refresh the old default title while preserving user-customized titles.
+    if entry.title == "Smarty Scene Designer":
+        hass.config_entries.async_update_entry(entry, title=NAME)
     manager = SceneManager(hass, entry)
     await manager.async_load()
     hass.data[DOMAIN] = manager
@@ -20,7 +23,7 @@ async def async_setup_entry(hass, entry):
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     await panel_custom.async_register_panel(
         hass, frontend_url_path=PANEL_URL, webcomponent_name="smarty-scene-designer",
-        sidebar_title="Scene Designer", sidebar_icon="mdi:palette",
+        sidebar_title=NAME, sidebar_icon="mdi:palette",
         module_url=f"/{DOMAIN}/frontend/smarty-scene-designer.js?v={VERSION}",
         require_admin=True, config={"title": NAME},
     )

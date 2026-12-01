@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.9
+
+Rename the app to Smarty Scenes across the panel, Home Assistant sidebar, integration setup, device display, HACS listing, and documentation. Existing installations receive the new default integration title while custom titles are preserved. Existing scenes, entity IDs, storage, and URLs remain compatible.
+
 ## 0.1.8
 
 Remove icons from the overview counters on all screen sizes, leaving the numbers and labels.

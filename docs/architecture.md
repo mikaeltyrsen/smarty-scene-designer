@@ -24,7 +24,7 @@ The panel subscribes to `smarty_scene_designer_updated` through its existing HA 
 
 ## Frontend
 
-Lit/TypeScript custom element `smarty-scene-designer`, with scoped CSS using HA theme variables. Native dialogs provide keyboard focus containment and Escape handling. Explicit light/dark overrides are local preferences; default mode inherits HA. Native SVG Material Design icons are bundled, with no remote assets.
+Lit/TypeScript custom element `smarty-scene-designer`, with scoped CSS using HA theme variables. Native dialogs provide keyboard focus containment and Escape handling. The panel always inherits Home Assistant’s theme and light/dark mode. Native SVG Material Design icons are bundled, with no remote assets.
 
 The development `index.html` sets `demo` on the element. Demo definitions are only in local browser storage. The integration never sets that attribute; it begins empty and discovers actual HA rooms/lights. The build includes the demo adapter for local preview but does not initialize it in HA.
 

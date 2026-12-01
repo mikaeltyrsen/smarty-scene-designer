@@ -1,8 +1,8 @@
-# Smarty Scene Designer
+# Smarty Scenes
 
-A Home Assistant scene designer with independent room scenes, whole-home master scenes, and live matching status. Everything runs locally in Home Assistant. No cloud account, API key, or separate server is required.
+A Home Assistant integration with independent room scenes, whole-home master scenes, and live On/Off status. Everything runs locally in Home Assistant. No cloud account, API key, or separate server is required.
 
-![Scene Designer in dark mode](docs/dark-theme.jpg)
+![Smarty Scenes in dark mode](docs/dark-theme.jpg)
 
 [Light theme preview](docs/light-theme.jpg)
 
@@ -20,7 +20,9 @@ With **Live Edit** off, saving a scene does **not** change lights. **Activate** 
 
 ## Install
 
-Home Assistant **2025.7 or newer** is required. Smarty Scene Designer is a **custom integration with a sidebar panel**.
+Previously called Smarty Scene Designer. Existing installations update in place; scene data, entity IDs, and the sidebar URL remain compatible.
+
+Home Assistant **2025.7 or newer** is required. Smarty Scenes is a **custom integration with a sidebar panel**.
 
 **If you see “not a valid app repository,” you are in the Apps store.** Install this repository through **Marketplace** or **HACS**, using the steps below. The Apps store accepts separately packaged container applications, not `custom_components` integrations.
 
@@ -29,9 +31,9 @@ Home Assistant **2025.7 or newer** is required. Smarty Scene Designer is a **cus
 1. Open **Settings → Marketplace → Add from link**.
 2. Enter `https://github.com/mikaeltyrsen/smarty-scene-designer` (without a backslash before the colon).
 3. Select **Add**. If asked for the content type, choose **Integration**.
-4. Open **Smarty Scene Designer** and select **Install**. Follow any restart prompt.
-5. Complete the integration setup when offered, or go to **Settings → Devices & services → Add integration → Smarty Scene Designer**.
-6. Open **Scene Designer** in the sidebar.
+4. Open **Smarty Scenes** and select **Install**. Follow any restart prompt.
+5. Complete the integration setup when offered, or go to **Settings → Devices & services → Add integration → Smarty Scenes**.
+6. Open **Smarty Scenes** in the sidebar.
 
 Marketplace may ask you to connect GitHub before adding a custom repository. See [Home Assistant's custom-repository instructions](https://www.home-assistant.io/integrations/marketplace/#custom-repositories).
 
@@ -39,9 +41,9 @@ Marketplace may ask you to connect GitHub before adding a custom repository. See
 
 1. Open **HACS** in the sidebar, then **⋮ → Custom repositories**.
 2. Add `https://github.com/mikaeltyrsen/smarty-scene-designer` as an **Integration**.
-3. Download **Smarty Scene Designer** and restart Home Assistant.
-4. Go to **Settings → Devices & services → Add integration** and search for **Smarty Scene Designer**.
-5. Confirm setup, then open **Scene Designer** in the sidebar.
+3. Download **Smarty Scenes** and restart Home Assistant.
+4. Go to **Settings → Devices & services → Add integration** and search for **Smarty Scenes**.
+5. Confirm setup, then open **Smarty Scenes** in the sidebar.
 
 The frontend is prebuilt and included in the repository. Users do not need Node.js. This repository uses the custom-integration layout accepted by Marketplace/HACS; it has not been submitted to the default catalog. Installation through a live Marketplace/HACS instance has not yet been verified.
 
@@ -49,7 +51,7 @@ The frontend is prebuilt and included in the repository. Users do not need Node.
 
 Copy `custom_components/smarty_scene_designer` into your Home Assistant configuration's `custom_components` directory. Restart Home Assistant, then add the integration through **Devices & services**. Do not add anything to `configuration.yaml`.
 
-Assign lights to rooms under Home Assistant **Areas**. Scene Designer discovers those areas and the lights' supported controls. The editor can also show lights from other rooms.
+Assign lights to rooms under Home Assistant **Areas**. Smarty Scenes discovers those areas and the lights' supported controls. The editor can also show lights from other rooms.
 
 ## Example
 
@@ -100,7 +102,7 @@ Scene definitions and revisions use HA's supported `Store` API. Edits are valida
 
 The panel reuses Home Assistant's authenticated connection. It never asks for or stores an HA access token. It makes no external requests. The standalone demo stores sample definitions and simulated lights in browser local storage; demo data never reaches Home Assistant.
 
-**Export scene definitions** downloads JSON for inspection or reference. JSON import is not implemented in v0.1. Use Home Assistant backups for restoration. Existing HA scenes are not imported; Scene Designer manages its own scene library. The initial editor supports lights; climate, covers, media players, and scheduled scenes are not yet supported.
+**Export scene definitions** downloads JSON for inspection or reference. JSON import is not implemented in v0.1. Use Home Assistant backups for restoration. Existing HA scenes are not imported; Smarty Scenes manages its own scene library. The initial editor supports lights; climate, covers, media players, and scheduled scenes are not yet supported.
 
 ## Development
 
