@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.6
+
+Shorten the overview counters to scenes, rooms, and on, using the actual counts and singular scene/room where appropriate.
+
 ## 0.1.5
 
 Remove the toolbar theme button and the settings color-mode selector. The panel always follows Home Assistant’s theme and light/dark mode, ignoring previously saved local overrides. The standalone demo follows the system color scheme.
