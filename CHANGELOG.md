@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.12
+
+Remove the explanatory status card from the scenes view. Show Active and Off for scene status, and use active in the overview counter. Update the settings explanations to use the same labels.
+
 ## 0.1.11
 
 Combine room and scene filtering into one dropdown beside Search and remove the internal navigation sidebar. The dropdown includes every Home Assistant room. New scenes use the selected room; Master creates a master scene. Settings has a Back to scenes button and preserves the selected filter and search.

@@ -1,6 +1,6 @@
 # Smarty Scenes
 
-A Home Assistant integration with independent room scenes, whole-home master scenes, and live On/Off status. Everything runs locally in Home Assistant. No cloud account, API key, or separate server is required.
+A Home Assistant integration with independent room scenes, whole-home master scenes, and live Active/Off status. Everything runs locally in Home Assistant. No cloud account, API key, or separate server is required.
 
 ![Smarty Scenes in dark mode](docs/dark-theme.jpg)
 
