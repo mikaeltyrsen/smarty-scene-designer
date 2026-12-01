@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.8
+
+Remove icons from the overview counters on all screen sizes, leaving the numbers and labels.
+
 ## 0.1.7
 
 Polish mobile scene filters with equal-width segments, larger touch targets, and concise All, Room, Master, Active labels. Desktop keeps Room scenes and Master scenes. The Active filter shows scenes whose status is On.
