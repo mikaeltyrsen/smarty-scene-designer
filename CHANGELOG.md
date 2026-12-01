@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.4
+
+Use On and Off for room and master scene status labels. Update the status filter, count, editor text, and help wording to match. Unavailable devices still show Unavailable.
+
 ## 0.1.3
 
 Add an opt-in Live Edit checkbox to room scene editors. Preview selected lights as you change on/off, brightness, white temperature, or color, without saving the scene. Updates are throttled and serialized, and pending previews are cancelled when Live Edit is disabled, the editor closes, or the room changes. Save waits for the latest preview. Errors stop previewing and appear in the editor. Lights keep their last previewed state.
