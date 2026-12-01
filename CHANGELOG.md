@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.13
+
+Restore scene, room, and active counter icons with fixed 24 × 24 px dimensions and a 1:1 aspect ratio. Icons retain their square proportions on desktop and mobile.
+
 ## 0.1.12
 
 Remove the explanatory status card from the scenes view. Show Active and Off for scene status, and use active in the overview counter. Update the settings explanations to use the same labels.
