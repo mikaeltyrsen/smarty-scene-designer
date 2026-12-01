@@ -5,6 +5,7 @@ Verified on November 30, 2026.
 ## Automated
 
 - TypeScript strict checking and Vite production build pass.
+- 6 Live Edit tests cover opt-in behavior, grouped slider changes, request ordering, deselection/cancellation, error handling across editor sessions, and automatic previews without saving.
 - 3 frontend tests cover valid UUID generation without `crypto.randomUUID`, UUID version/variant bits, and the native secure-context path.
 - 16 independent model tests pass: brightness/temperature tolerance boundaries, color-mode checks, circular hue, near-white colors, ignored off-state attributes, unavailable/missing values, master aggregation, latest-child resolution, immutable expansion, input validation, duplicate names, shared-light conflicts, and invalid references/off actions.
 - 10 runtime tests pass against Home Assistant 2026.2.3: actual Store persistence/reload, stale-revision rejection, failed-save atomicity, scene and switch service calls, matching after manual changes, unavailable-device preflight, referenced-scene deletion protection, admin authorization, native entity registration, dynamic add/remove, switch membership changes, stable IDs after rename, scene activation timestamps, and reapplying scenes to repair missing reported attributes.
@@ -27,6 +28,8 @@ Verified through the local demo:
 Screenshots: [dark](dark-theme.jpg), [light](light-theme.jpg).
 
 For 0.1.1, tested the old and updated production bundles on an HTTP origin with `isSecureContext === false` and no `crypto.randomUUID`. The old bundle failed to open New scene with a TypeError. The updated bundle opened and saved both room and master scenes, and reopened the saved room scene for editing without new console errors.
+
+For 0.1.3, exercised the production frontend in a browser with a simulated HA connection: no service calls before opt-in; enabling Live Edit applies selected targets; brightness, Kelvin, hue/saturation, and on/off edits send `scene.apply` with zero transition; disabling stops calls; saving preserves the definition; reopening starts with Live Edit off. No physical devices were used.
 
 ## Remaining checks on an installed home
 

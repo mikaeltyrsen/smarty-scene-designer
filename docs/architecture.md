@@ -27,3 +27,7 @@ The panel subscribes to `smarty_scene_designer_updated` through its existing HA 
 Lit/TypeScript custom element `smarty-scene-designer`, with scoped CSS using HA theme variables. Native dialogs provide keyboard focus containment and Escape handling. Explicit light/dark overrides are local preferences; default mode inherits HA. Native SVG Material Design icons are bundled, with no remote assets.
 
 The development `index.html` sets `demo` on the element. Demo definitions are only in local browser storage. The integration never sets that attribute; it begins empty and discovers actual HA rooms/lights. The build includes the demo adapter for local preview but does not initialize it in HA.
+
+## Live Edit
+
+The room editor can opt into transient `scene.apply` calls through the authenticated HA connection. It starts disabled for every editor session. A 150 ms throttle merges the latest changes by entity, serializes requests, removes deselected lights from pending work, and discards pending commands on stop/close/room changes/disconnect. Saving flushes the latest preview before persisting the definition. Preview uses zero transition for immediate feedback; saved activation still uses the configured transition. Already-dispatched device actions cannot be cancelled. Lights remain at the last previewed state, as explained beside the checkbox. Failures stop Live Edit and surface in the editor.

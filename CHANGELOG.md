@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.3
+
+Add an opt-in Live Edit checkbox to room scene editors. Preview selected lights as you change on/off, brightness, white temperature, or color, without saving the scene. Updates are throttled and serialized, and pending previews are cancelled when Live Edit is disabled, the editor closes, or the room changes. Save waits for the latest preview. Errors stop previewing and appear in the editor. Lights keep their last previewed state.
+
 ## 0.1.2
 
 Room navigation now uses each Home Assistant area’s configured icon, including custom icon sets supported by Home Assistant. Areas without an icon keep the existing room fallback. Changes to area icons refresh automatically while the panel is open.
