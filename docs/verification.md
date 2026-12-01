@@ -33,6 +33,8 @@ For 0.1.3, exercised the production frontend in a browser with a simulated HA co
 
 For 0.1.7, checked All, Room, Master, and Active filters in the browser demo at 390px, narrow-screen layout at 320px, and desktop labels at 1440px. Mobile segments are equal width with 44px touch targets, and the 320px page has no horizontal overflow. Keyboard activation selects Active and shows only On scenes; browser console reports no errors.
 
+For 0.1.10, verified the filter dropdown and Search share a row at 320px and 390px; both controls are 44px high and there is no horizontal overflow at 320px. Active plus a Cozy search returns only On Cozy scenes. Master returns two demo masters, desktop Room scenes returns 15 room scenes, and selection survives resizing to 1440px. No browser console errors observed.
+
 ## Remaining checks on an installed home
 
 For 0.1.2, verified area icon metadata against a real Home Assistant area registry, including an area without an icon, changing an icon, and clearing it. The frontend uses Home Assistant’s native `ha-icon` renderer for configured navigation icons. Build, frontend/model checks, and all 10 runtime tests pass. Custom icon rendering still requires the corresponding icon set to be available in the installed Home Assistant frontend.
