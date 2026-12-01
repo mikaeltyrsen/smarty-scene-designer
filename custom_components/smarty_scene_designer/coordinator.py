@@ -78,7 +78,7 @@ class SceneManager:
             area_id = (record.area_id if record else None) or (device.area_id if device else None)
             lights.append({"entity_id": entity_id, "name": state["attributes"].get("friendly_name", entity_id), "area_id": area_id, **state})
         return {"revision": self.revision, "scenes": list(self.scenes.values()),
-                "areas": [{"id": area.id, "name": area.name} for area in areas.async_list_areas()],
+                "areas": [{"id": area.id, "name": area.name, "icon": area.icon} for area in areas.async_list_areas()],
                 "lights": lights,
                 "statuses": {sid: scene_status(scene, self.scenes, states) for sid, scene in self.scenes.items()},
                 "entity_ids": {sid: {platform: entity_id for platform in ("scene", "binary_sensor", "switch")

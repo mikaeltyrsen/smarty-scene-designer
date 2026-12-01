@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.2
+
+Room navigation now uses each Home Assistant area’s configured icon, including custom icon sets supported by Home Assistant. Areas without an icon keep the existing room fallback. Changes to area icons refresh automatically while the panel is open.
+
 ## 0.1.1
 
 Fix New scene and New master doing nothing when Home Assistant is opened over local HTTP. Scene IDs now use a cryptographically random UUID fallback when the browser does not expose `crypto.randomUUID`. Editor-opening failures display an error instead of failing silently. The panel module URL is versioned to load the updated frontend after updating and restarting Home Assistant.

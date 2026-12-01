@@ -30,4 +30,6 @@ For 0.1.1, tested the old and updated production bundles on an HTTP origin with 
 
 ## Remaining checks on an installed home
 
+For 0.1.2, verified area icon metadata against a real Home Assistant area registry, including an area without an icon, changing an icon, and clearing it. The frontend uses Home Assistant’s native `ha-icon` renderer for configured navigation icons. Build, frontend/model checks, and all 10 runtime tests pass. Custom icon rendering still requires the corresponding icon set to be available in the installed Home Assistant frontend.
+
 This version has not been installed on the owner's running Home Assistant instance. Confirm the config-flow/sidebar installation on that instance, theme inheritance with the chosen HA theme, actual device transitions/color reporting, and behavior with vendor-specific group light entities. HACS custom-repository installation has been packaged but has not been exercised through a live HACS instance.
