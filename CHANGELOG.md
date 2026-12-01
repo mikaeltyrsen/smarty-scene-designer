@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.11
+
+Combine room and scene filtering into one dropdown beside Search and remove the internal navigation sidebar. The dropdown includes every Home Assistant room. New scenes use the selected room; Master creates a master scene. Settings has a Back to scenes button and preserves the selected filter and search.
+
 ## 0.1.10
 
 Replace the scene filter tabs with a dropdown directly to the left of Search on mobile and desktop. Keep concise mobile options and full room/master labels on desktop. Filtering and search work together.

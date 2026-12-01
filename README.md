@@ -13,7 +13,7 @@ A Home Assistant integration with independent room scenes, whole-home master sce
 - **Live Edit:** opt in while editing a room scene to preview on/off, brightness, color, and temperature on the selected lights. Starts off for each editor session. Lights keep their last preview when you disable it or close the editor.
 - **Live matching:** each scene gets a binary sensor that follows the actual lights, including manual changes. Masters show how many room scenes match.
 - **Optional switches:** create a switch by choosing an off action: turn the included lights off, or activate another saved scene. Switching on applies the scene; switch state reflects the actual lights.
-- **Native appearance:** automatically follows Home Assistant’s theme and light/dark mode. Responsive sidebar panel with search, filters, editing, and deletion.
+- **Native appearance:** automatically follows Home Assistant’s theme and light/dark mode. Responsive panel with one dropdown for scene types, active scenes, and individual rooms, plus search, editing, and deletion.
 - **Persistent definitions:** stored through Home Assistant's storage API, included in Home Assistant backups. No generated YAML to maintain.
 
 With **Live Edit** off, saving a scene does **not** change lights. **Activate** applies it. Live Edit applies selected room light settings immediately while you edit; the saved transition is used when activating the scene. The design panel requires a Home Assistant administrator; generated entities are ordinary HA entities usable in dashboards and automations.

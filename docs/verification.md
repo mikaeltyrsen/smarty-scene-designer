@@ -35,6 +35,8 @@ For 0.1.7, checked All, Room, Master, and Active filters in the browser demo at 
 
 For 0.1.10, verified the filter dropdown and Search share a row at 320px and 390px; both controls are 44px high and there is no horizontal overflow at 320px. Active plus a Cozy search returns only On Cozy scenes. Master returns two demo masters, desktop Room scenes returns 15 room scenes, and selection survives resizing to 1440px. No browser console errors observed.
 
+For 0.1.11, verified one dropdown includes all five demo rooms and the global scene filters, with no internal nav element at mobile or desktop widths. Bedroom filters to its three scenes and preselects Bedroom in New scene. Settings/Back preserves the room and search. Master opens the master editor on mobile; Active still returns only On scenes. Checked 320px without overflow and 1440px without the sidebar; no console errors.
+
 ## Remaining checks on an installed home
 
 For 0.1.2, verified area icon metadata against a real Home Assistant area registry, including an area without an icon, changing an icon, and clearing it. The frontend uses Home Assistant’s native `ha-icon` renderer for configured navigation icons. Build, frontend/model checks, and all 10 runtime tests pass. Custom icon rendering still requires the corresponding icon set to be available in the installed Home Assistant frontend.
