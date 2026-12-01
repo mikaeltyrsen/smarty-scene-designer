@@ -13,7 +13,7 @@ A Home Assistant scene designer with independent room scenes, whole-home master 
 - **Live Edit:** opt in while editing a room scene to preview on/off, brightness, color, and temperature on the selected lights. Starts off for each editor session. Lights keep their last preview when you disable it or close the editor.
 - **Live matching:** each scene gets a binary sensor that follows the actual lights, including manual changes. Masters show how many room scenes match.
 - **Optional switches:** create a switch by choosing an off action: turn the included lights off, or activate another saved scene. Switching on applies the scene; switch state reflects the actual lights.
-- **Native appearance:** follows Home Assistant theme variables, with optional light/dark overrides. Responsive sidebar panel with search, filters, editing, and deletion.
+- **Native appearance:** automatically follows Home Assistant’s theme and light/dark mode. Responsive sidebar panel with search, filters, editing, and deletion.
 - **Persistent definitions:** stored through Home Assistant's storage API, included in Home Assistant backups. No generated YAML to maintain.
 
 With **Live Edit** off, saving a scene does **not** change lights. **Activate** applies it. Live Edit applies selected room light settings immediately while you edit; the saved transition is used when activating the scene. The design panel requires a Home Assistant administrator; generated entities are ordinary HA entities usable in dashboards and automations.
@@ -98,7 +98,7 @@ A switch's off action is a device action, not a forced status override. If that 
 
 Scene definitions and revisions use HA's supported `Store` API. Edits are validated on the server. Revision checks prevent a stale browser editor from overwriting another editor's changes. Deletion is blocked while another scene refers to the definition. Deleting a scene also removes its generated entities; update any external automations or dashboards that used them.
 
-The panel reuses Home Assistant's authenticated connection. It never asks for or stores an HA access token. It makes no external requests. Theme preference is browser-local. The standalone demo stores sample definitions and simulated lights in browser local storage; demo data never reaches Home Assistant.
+The panel reuses Home Assistant's authenticated connection. It never asks for or stores an HA access token. It makes no external requests. The standalone demo stores sample definitions and simulated lights in browser local storage; demo data never reaches Home Assistant.
 
 **Export scene definitions** downloads JSON for inspection or reference. JSON import is not implemented in v0.1. Use Home Assistant backups for restoration. Existing HA scenes are not imported; Scene Designer manages its own scene library. The initial editor supports lights; climate, covers, media players, and scheduled scenes are not yet supported.
 

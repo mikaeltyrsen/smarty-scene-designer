@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.5
+
+Remove the toolbar theme button and the settings color-mode selector. The panel always follows Home Assistant’s theme and light/dark mode, ignoring previously saved local overrides. The standalone demo follows the system color scheme.
+
 ## 0.1.4
 
 Use On and Off for room and master scene status labels. Update the status filter, count, editor text, and help wording to match. Unavailable devices still show Unavailable.
