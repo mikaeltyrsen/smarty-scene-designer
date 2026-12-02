@@ -87,8 +87,11 @@ Both room and master scenes are native `scene.*` entities. A master resolves its
 | White temperature | Within 150 K, while in temperature mode |
 | Color | Within 5° hue and 5% saturation; circular hue distance |
 | An off light | Ignore stale brightness/color values |
-| Missing device or required attribute | Unavailable |
-| Master scene | Every selected room scene matches |
+| Offline, unknown, or missing device | Skipped; listed separately on the scene card |
+| Missing required attribute on an available light | Off until the saved setting can be verified |
+| Master scene | Every available light across its selected rooms uses the saved settings |
+
+A scene is Active when at least one light is available and every available light uses its saved settings. Offline lights do not block activation, switch off actions, or Live Edit. Scene cards list the unavailable lights, and generated entities expose `available_lights` and `unavailable_entities` attributes. If every light is offline, status stays Off and activation reports that no lights are available. Saved targets remain intact: a reconnected light participates in status immediately and receives its settings on the next activation; reconnection does not automatically change lights.
 
 Only explicitly saved attributes are checked. A light with unspecified brightness can match at any brightness. Hue is ignored for near-white colors. Multiple scenes can match simultaneously; there is no forced “one active scene” state. During a light transition, matching may remain off until devices report their final settings. Device capability limits and color conversion can affect matching.
 

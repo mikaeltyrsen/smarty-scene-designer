@@ -21,14 +21,13 @@ export function targetMatches(target: Target, light?: Light): boolean | null {
   return true;
 }
 export function statusFor(scene: Scene, data: Snapshot): Status {
-  const checks = scene.kind === 'master' ? (scene.children || []).map(id => {
-    const child = data.scenes.find(s => s.id === id);
-    return child ? statusFor(child, data).state : 'unavailable';
-  }) : Object.entries(scene.targets || {}).map(([id, target]) => {
-    const result = targetMatches(target, data.lights.find(l => l.entity_id === id));
-    return result === null ? 'unavailable' : result ? 'on' : 'off';
-  });
-  return { state: checks.includes('unavailable') ? 'unavailable' : checks.length > 0 && checks.every(s => s === 'on') ? 'on' : 'off', matched: checks.filter(s => s === 'on').length, total: checks.length, unit: scene.kind === 'master' ? 'rooms' : 'lights' };
+  const targets = targetsFor(scene, data);
+  const unavailable = Object.keys(targets).filter(id => !data.lights.some(light => light.entity_id === id && !['unknown', 'unavailable'].includes(light.state)));
+  const reachable = Object.entries(targets).filter(([id]) => !unavailable.includes(id)).map(([id, target]) => targetMatches(target, data.lights.find(light => light.entity_id === id)) === true);
+  const checks = scene.kind === 'master'
+    ? (scene.children || []).map(id => { const child = data.scenes.find(s => s.id === id); return child ? statusFor(child, data).state === 'on' : false; })
+    : Object.entries(targets).map(([id, target]) => targetMatches(target, data.lights.find(light => light.entity_id === id)) === true);
+  return { state: reachable.length > 0 && reachable.every(Boolean) ? 'on' : 'off', matched: checks.filter(Boolean).length, total: checks.length, unit: scene.kind === 'master' ? 'rooms' : 'lights', available_lights: reachable.length, unavailable_entities: unavailable };
 }
 export function refreshDemo(data: Snapshot): Snapshot {
   return { ...data, statuses: Object.fromEntries(data.scenes.map(scene => [scene.id, statusFor(scene, data)])) };

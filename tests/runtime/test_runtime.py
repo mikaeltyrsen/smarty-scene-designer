@@ -85,8 +85,10 @@ class RuntimeTests(unittest.IsolatedAsyncioTestCase):
         self.hass.states.async_set("light.test_lamp","on",{"brightness":30,"color_temp_kelvin":2700})
         self.assertFalse(sensor.is_on)
         self.hass.states.async_set("light.test_lamp","unavailable")
-        self.assertFalse(sensor.available)
+        self.assertTrue(sensor.available)
+        self.assertFalse(sensor.is_on)
         self.assertEqual(sensor.extra_state_attributes["total"],1)
+        self.assertEqual(sensor.extra_state_attributes["unavailable_entities"],["light.test_lamp"])
 
     async def test_master_uses_updated_room_and_blocks_deletion(self):
         await self.manager.async_save(self.raw,0)
@@ -100,12 +102,53 @@ class RuntimeTests(unittest.IsolatedAsyncioTestCase):
         await self.manager.async_delete("cozy",4)
         self.assertEqual(self.manager.scenes,{})
 
-    async def test_activation_preflight_does_not_send_partial_commands(self):
+    async def test_no_reachable_lights_reports_error_without_sending_commands(self):
         await self.manager.async_save(self.raw,0)
         self.hass.states.async_set("light.test_lamp","unavailable")
-        with self.assertRaisesRegex(Exception,"unavailable lights"):
+        self.assertTrue(SmartyScene(self.manager,"cozy","scene").available)
+        with self.assertRaisesRegex(Exception,"No lights are available"):
             await self.manager.async_activate("cozy")
+        with self.assertRaisesRegex(Exception,"No lights are available"):
+            await self.manager.async_turn_off("cozy")
         self.assertEqual(self.calls,[])
+
+    async def test_partial_room_master_and_switch_apply_only_reachable_lights(self):
+        self.hass.states.async_set("light.offline", "unavailable")
+        raw = {**self.raw, "targets":{**self.raw["targets"], "light.offline":{"state":"on"}}}
+        await self.manager.async_save(raw,0)
+        await self.manager.async_save({"id":"evening","name":"Evening","kind":"master","children":["cozy"],"transition":3},1)
+        context = self.hass.states.get("light.test_lamp").context
+        for sid in ("cozy", "evening"):
+            self.assertTrue(SmartyScene(self.manager,sid,"scene").available)
+            await self.manager.async_activate(sid, context, transition=4)
+            self.assertEqual(self.calls[-1].data["entities"],self.raw["targets"])
+            self.assertEqual(self.calls[-1].data["transition"],4)
+            self.assertEqual(self.calls[-1].context,context)
+        switch=SmartySceneSwitch(self.manager,"cozy","switch")
+        switch.hass=self.hass
+        self.assertTrue(switch.available)
+        self.assertTrue(switch.is_on)
+        await switch.async_turn_on()
+        self.assertEqual(self.calls[-1].data["entities"],self.raw["targets"])
+        await switch.async_turn_off()
+        self.assertEqual(self.calls[-1].data["entity_id"],["light.test_lamp"])
+        # A deleted entity is skipped too; its saved target must remain intact.
+        self.hass.states.async_remove("light.offline")
+        await self.manager.async_activate("cozy")
+        self.assertEqual(self.calls[-1].data["entities"],self.raw["targets"])
+        self.assertIn("light.offline",self.manager.scenes["cozy"]["targets"])
+        # Reconnection includes the device in the next activation automatically.
+        self.hass.states.async_set("light.offline","off")
+        self.assertFalse(switch.is_on)
+        await switch.async_turn_on()
+        self.assertIn("light.offline",self.calls[-1].data["entities"])
+
+    async def test_alternate_off_scene_skips_offline_lights(self):
+        self.hass.states.async_set("light.offline","unknown")
+        await self.manager.async_save({**self.raw,"id":"night","name":"Night","off_mode":"none","targets":{"light.test_lamp":{"state":"off"},"light.offline":{"state":"off"}}},0)
+        await self.manager.async_save({**self.raw,"off_mode":"scene","off_scene_id":"night"},1)
+        await self.manager.async_turn_off("cozy")
+        self.assertEqual(self.calls[-1].data["entities"],{"light.test_lamp":{"state":"off"}})
 
     async def test_failed_persistence_does_not_publish(self):
         with patch.object(self.manager.store,"async_save",side_effect=OSError("disk full")):
@@ -192,7 +235,7 @@ class RuntimeTests(unittest.IsolatedAsyncioTestCase):
         self.hass.states.async_set("light.test_lamp","on",{})
         scene=SmartyScene(self.manager,"cozy","scene")
         scene.hass=self.hass
-        self.assertEqual(self.manager.status("cozy")["state"],"unavailable")
+        self.assertEqual(self.manager.status("cozy")["state"],"off")
         self.assertTrue(scene.available)
         await scene.async_activate()
         self.assertEqual(self.calls[-1].service,"apply")

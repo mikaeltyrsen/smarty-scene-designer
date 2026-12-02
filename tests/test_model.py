@@ -52,12 +52,42 @@ class MatchingTests(unittest.TestCase):
         master = m.validate_scene({"id":"master", "name":"Evening", "kind":"master", "children":["cozy","bed"]})
         scenes = {s["id"]:s for s in (a,b,master)}
         states = {"light.lamp":live(brightness=100,color_temp_kelvin=2700), "light.bed":live("off")}
-        self.assertEqual(m.scene_status(master, scenes, states), {"state":"on","matched":2,"total":2,"unit":"rooms"})
+        self.assertEqual(m.scene_status(master, scenes, states), {"state":"on","matched":2,"total":2,"unit":"rooms","available_lights":2,"unavailable_entities":[]})
         a["targets"]["light.lamp"]["brightness"] = 200
         self.assertEqual(m.resolve_targets(master, scenes)["light.lamp"]["brightness"],200)
         self.assertEqual(m.scene_status(master, scenes, states)["matched"],1)
         states["light.bed"] = live("unavailable")
-        self.assertEqual(m.scene_status(master, scenes, states)["state"],"unavailable")
+        self.assertEqual(m.scene_status(master, scenes, states)["state"],"off")
+        a["targets"]["light.lamp"]["brightness"] = 100
+        self.assertEqual(m.scene_status(master, scenes, states)["state"],"on")
+        self.assertEqual(m.scene_status(master, scenes, states)["unavailable_entities"],["light.bed"])
+
+    def test_offline_targets_do_not_block_reachable_lights_and_rejoin_status(self):
+        scene = room(targets={"light.lamp":{"state":"on"}, "light.other":{"state":"off"}})
+        states = {"light.lamp":live(), "light.other":live("unavailable")}
+        status = m.scene_status(scene, {scene["id"]:scene}, states)
+        self.assertEqual(status["state"], "on")
+        self.assertEqual(status["available_lights"], 1)
+        self.assertEqual(status["unavailable_entities"], ["light.other"])
+        states["light.other"] = live("on")
+        self.assertEqual(m.scene_status(scene, {}, states)["state"], "off")
+        states["light.other"] = live("off")
+        self.assertEqual(m.scene_status(scene, {}, states)["state"], "on")
+
+    def test_no_reachable_lights_never_reports_active(self):
+        scene = room()
+        for states in ({}, {"light.lamp":live("unknown")}, {"light.lamp":live("unavailable")}):
+            status = m.scene_status(scene, {}, states)
+            self.assertEqual(status["state"], "off")
+            self.assertEqual(status["available_lights"], 0)
+            self.assertEqual(status["unavailable_entities"], ["light.lamp"])
+
+    def test_missing_required_attribute_does_not_get_ignored(self):
+        scene = room()
+        status = m.scene_status(scene, {}, {"light.lamp":live()})
+        self.assertEqual(status["state"], "off")
+        self.assertEqual(status["available_lights"], 1)
+        self.assertEqual(status["unavailable_entities"], [])
 
     def test_resolve_targets_does_not_mutate_definitions(self):
         s=room(); targets=m.resolve_targets(s,{s["id"]:s});targets["light.lamp"]["brightness"]=1

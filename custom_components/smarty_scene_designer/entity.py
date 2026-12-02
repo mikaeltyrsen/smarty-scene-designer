@@ -81,12 +81,13 @@ class SmartyEntity(Entity):
 
     @property
     def available(self):
-        return bool(self.definition) and self.manager.status(self.scene_id)["state"] != "unavailable"
+        return bool(self.definition)
 
     @property
     def extra_state_attributes(self):
         status = self.manager.status(self.scene_id)
-        return {"smarty_scene_id": self.scene_id, "scene_kind": self.definition.get("kind"), "matched": status["matched"], "total": status["total"], "matching_unit": status["unit"]}
+        return {"smarty_scene_id": self.scene_id, "scene_kind": self.definition.get("kind"), "matched": status["matched"], "total": status["total"], "matching_unit": status["unit"],
+                "available_lights": status.get("available_lights", 0), "unavailable_entities": status.get("unavailable_entities", [])}
 
     async def async_added_to_hass(self):
         await super().async_added_to_hass()

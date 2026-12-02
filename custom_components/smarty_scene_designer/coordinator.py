@@ -6,7 +6,7 @@ from homeassistant.helpers import area_registry as ar, device_registry as dr, en
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.storage import Store
 from .const import DOMAIN, SIGNAL_UPDATE
-from .model import resolve_targets, scene_status, validate_collection, validate_scene
+from .model import light_available, resolve_targets, scene_status, validate_collection, validate_scene
 
 
 class SceneManager:
@@ -128,11 +128,16 @@ class SceneManager:
         if not scene:
             raise HomeAssistantError("This scene no longer exists")
         # Resolve each child at activation time, so master scenes always use current edits.
-        targets = resolve_targets(scene, self.scenes)
-        missing = [eid for eid in targets if not self.hass.states.get(eid) or self.hass.states.get(eid).state in ("unavailable", "unknown")]
-        if missing:
-            raise HomeAssistantError("Cannot activate; unavailable lights: " + ", ".join(missing))
+        targets = self.available_targets(scene)
         await self.hass.services.async_call("scene", "apply", {"entities": targets, "transition": scene["transition"] if transition is None else transition}, blocking=True, context=context)
+
+    def available_targets(self, scene):
+        states = self.states()
+        targets = {eid: target for eid, target in resolve_targets(scene, self.scenes).items()
+                   if light_available(states.get(eid))}
+        if not targets:
+            raise HomeAssistantError("No lights are available for this scene. Try again when a light reconnects.")
+        return targets
 
     async def async_turn_off(self, scene_id, context=None):
         scene = self.scenes[scene_id]
@@ -143,6 +148,6 @@ class SceneManager:
             else:
                 await self.async_activate(scene["off_scene_id"], context)
         elif scene["off_mode"] == "lights_off":
-            await self.hass.services.async_call("light", "turn_off", {"entity_id": list(resolve_targets(scene, self.scenes)), "transition": scene["transition"]}, blocking=True, context=context)
+            await self.hass.services.async_call("light", "turn_off", {"entity_id": list(self.available_targets(scene)), "transition": scene["transition"]}, blocking=True, context=context)
         else:
             raise HomeAssistantError("This scene has no switch off action")

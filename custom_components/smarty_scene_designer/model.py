@@ -152,13 +152,23 @@ def target_matches(target, live):
     return True
 
 
+def light_available(live):
+    """Whether a light can receive commands, independently of its attributes."""
+    return bool(live) and live.get("state") not in ("unknown", "unavailable", None)
+
+
 def scene_status(scene, scenes, states):
+    targets = resolve_targets(scene, scenes)
+    unavailable = [eid for eid in targets if not light_available(states.get(eid))]
+    reachable = [target_matches(target, states[eid]) is True
+                 for eid, target in targets.items() if eid not in unavailable]
     if scene["kind"] == "master":
         checks = [scene_status(scenes[child], scenes, states)["state"] for child in scene["children"]]
         unit = "rooms"
     else:
-        checks = [target_matches(target, states.get(entity_id)) for entity_id, target in scene["targets"].items()]
-        checks = ["unavailable" if check is None else "on" if check else "off" for check in checks]
+        checks = ["on" if target_matches(target, states.get(eid)) is True else "off"
+                  for eid, target in targets.items()]
         unit = "lights"
-    return {"state": "unavailable" if "unavailable" in checks else "on" if checks and all(check == "on" for check in checks) else "off",
-            "matched": checks.count("on"), "total": len(checks), "unit": unit}
+    return {"state": "on" if reachable and all(reachable) else "off",
+            "matched": checks.count("on"), "total": len(checks), "unit": unit,
+            "available_lights": len(reachable), "unavailable_entities": unavailable}

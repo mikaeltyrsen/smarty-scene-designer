@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.14
+
+Keep room scenes, master scenes, and switches usable when a light is offline. Activation and off actions skip unavailable, unknown, or missing lights; Live Edit also skips offline targets. Active/Off reflects available lights, with unavailable light names shown separately. All-offline scenes remain Off and report a clear error if activated through Home Assistant. Saved targets are preserved and automatically participate again when devices reconnect.
+
 ## 0.1.13
 
 Restore scene, room, and active counter icons with fixed 24 × 24 px dimensions and a 1:1 aspect ratio. Icons retain their square proportions on desktop and mobile.
