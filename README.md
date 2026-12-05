@@ -9,6 +9,7 @@ A Home Assistant integration with independent room scenes, whole-home master sce
 ## What it does
 
 - **Room scenes:** select lights, capture their current settings, or set on/off, brightness, white temperature, and color. Unselected lights and attributes stay unchanged.
+- **Device filtering:** search the scene editor by device name, entity ID, or room. Filter by room, selected/unselected devices, or unavailable lights. Hidden selections stay in the scene.
 - **Master scenes:** pick one room scene per room. Masters reference the latest saved room scenes; omitted rooms stay unchanged. The master's transition applies across its selected rooms.
 - **Live Edit:** opt in while editing a room scene to preview on/off, brightness, color, and temperature on the selected lights. Starts off for each editor session. Lights keep their last preview when you disable it or close the editor.
 - **Live matching:** each scene gets a binary sensor that follows the actual lights, including manual changes. Masters show how many room scenes match.

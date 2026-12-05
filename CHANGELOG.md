@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.15
+
+Add device search and a filter dropdown to the room scene editor. Search by name, entity ID, or room; show this room, all rooms, a specific room, selected, unselected, or unavailable lights. Filtering preserves selected lights and does not trigger Live Edit. Missing saved devices remain searchable and removable.
+
 ## 0.1.14
 
 Keep room scenes, master scenes, and switches usable when a light is offline. Activation and off actions skip unavailable, unknown, or missing lights; Live Edit also skips offline targets. Active/Off reflects available lights, with unavailable light names shown separately. All-offline scenes remain Off and report a clear error if activated through Home Assistant. Saved targets are preserved and automatically participate again when devices reconnect.
