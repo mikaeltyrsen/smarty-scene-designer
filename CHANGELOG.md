@@ -2,7 +2,7 @@
 
 ## 0.1.15
 
-Add device search and a filter dropdown to the room scene editor. Search by name, entity ID, or room; show this room, all rooms, a specific room, selected, unselected, or unavailable lights. Filtering preserves selected lights and does not trigger Live Edit. Missing saved devices remain searchable and removable.
+Add device search and a room checklist beside it in the scene editor. Select multiple rooms, all rooms, or devices without a room, and narrow the list to selected, unselected, or unavailable lights. Room and device filter choices are saved with each scene and restored when reopened. Filtering preserves selected lights and does not trigger Live Edit. Missing saved devices remain searchable and removable.
 
 ## 0.1.14
 

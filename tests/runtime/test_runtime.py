@@ -51,7 +51,8 @@ class RuntimeTests(unittest.IsolatedAsyncioTestCase):
         self.temp.cleanup()
 
     async def test_storage_survives_reload_and_rejects_stale_writes(self):
-        await self.manager.async_save(self.raw,0)
+        filters={"areas":[self.area.id,"bedroom"],"selection":"selected"}
+        await self.manager.async_save({**self.raw,"device_filter":filters},0)
         self.assertEqual(self.manager.revision,1)
         with self.assertRaisesRegex(ValueError,"another window"):
             await self.manager.async_save({**self.raw,"name":"Stale"},0)
@@ -59,6 +60,8 @@ class RuntimeTests(unittest.IsolatedAsyncioTestCase):
         await other.async_load()
         self.assertEqual(other.scenes["cozy"]["name"],"Cozy")
         self.assertEqual(other.revision,1)
+        self.assertEqual(other.scenes["cozy"]["device_filter"],filters)
+        self.assertEqual(other.snapshot()["scenes"][0]["device_filter"],filters)
         self.assertEqual(self.manager.snapshot()["statuses"]["cozy"]["state"],"on")
 
     async def test_scene_and_switch_services(self):

@@ -40,6 +40,15 @@ def validate_scene(raw):
         if not isinstance(area_id, str) or not area_id or len(area_id) > 120:
             raise ValueError("Choose a room")
         result["area_id"] = area_id
+        if "device_filter" in raw:
+            filters = raw["device_filter"]
+            if not isinstance(filters, dict) or filters.get("selection") not in ("all", "selected", "unselected", "unavailable"):
+                raise ValueError("Invalid device filter")
+            areas = filters.get("areas")
+            if areas is not None and (not isinstance(areas, list) or len(areas) > 200 or any(not isinstance(area, str) or len(area) > 120 for area in areas)):
+                raise ValueError("Invalid device filter rooms")
+            result["device_filter"] = {"areas": list(dict.fromkeys(areas)) if areas is not None else None,
+                                       "selection": filters["selection"]}
         targets = raw.get("targets")
         if not isinstance(targets, dict) or not 1 <= len(targets) <= 200:
             raise ValueError("Choose between 1 and 200 lights")

@@ -1,11 +1,11 @@
 import { LitElement, html, nothing, type PropertyValues } from 'lit';
 import { repeat } from 'lit/directives/repeat.js';
 import { mdiPalette, mdiHomeOutline, mdiSofaOutline, mdiBedOutline, mdiSilverwareForkKnife, mdiDesk, mdiDoor, mdiPlus, mdiMagnify, mdiPlay, mdiPencilOutline, mdiCheck, mdiCheckCircleOutline, mdiLightbulbOutline, mdiWeatherNight, mdiWeatherSunset, mdiMovieOpenOutline, mdiPower, mdiClose, mdiCogOutline, mdiDownload, mdiMenu, mdiLayersOutline, mdiAlertCircleOutline } from '@mdi/js';
-import type { Hass, Light, Scene, Snapshot, Target } from './types';
+import type { DeviceFilter, Hass, Light, Scene, Snapshot, Target } from './types';
 import { styles } from './styles';
 import { createSceneId } from './scene-id';
 import { LivePreview } from './live-preview';
-import { filterSceneDevices } from './device-filter';
+import { filterSceneDevices, sceneDeviceFilter } from './device-filter';
 import { createDemo, DEMO_KEY, loadDemo } from './demo';
 import { hexToHs, hsToHex, refreshDemo, targetsFor } from './matching';
 const NS = 'smarty_scene_designer';
@@ -16,14 +16,14 @@ const errorText = (e: unknown) => e instanceof Error ? e.message : typeof e === 
 
 export class SmartySceneDesigner extends LitElement {
   static styles = styles;
-  static properties = { hass: { attribute:false }, demo:{type:Boolean,reflect:true}, data:{state:true}, view:{state:true}, query:{state:true}, filter:{state:true}, draft:{state:true}, error:{state:true}, dialogError:{state:true}, busy:{state:true}, loading:{state:true}, toast:{state:true}, deviceQuery:{state:true}, deviceFilter:{state:true}, confirmDelete:{state:true}, liveEdit:{state:true} };
+  static properties = { hass: { attribute:false }, demo:{type:Boolean,reflect:true}, data:{state:true}, view:{state:true}, query:{state:true}, filter:{state:true}, draft:{state:true}, error:{state:true}, dialogError:{state:true}, busy:{state:true}, loading:{state:true}, toast:{state:true}, deviceQuery:{state:true}, confirmDelete:{state:true}, liveEdit:{state:true} };
   hass?: Hass;
   demo = false;
   data: Snapshot = {revision:0,scenes:[],areas:[],lights:[],statuses:{},entity_ids:{}};
   view = 'all'; query = ''; filter = 'all';
   draft: Scene | null = null;
   error = ''; dialogError = ''; busy = ''; loading = true; toast = '';
-  deviceQuery = ''; deviceFilter = 'room'; confirmDelete = false;
+  deviceQuery = ''; confirmDelete = false;
   liveEdit = false;
   private preview = new LivePreview(targets => this.applyPreview(targets), error => {
     this.liveEdit=false; this.dialogError=`Live Edit stopped: ${errorText(error)}`;
@@ -90,7 +90,7 @@ export class SmartySceneDesigner extends LitElement {
   private sceneLabel(scene: Scene) { return `${scene.kind==='master'?'Master':this.areaName(scene.area_id)} · ${scene.name}`; }
   private openEditor(scene?: Scene, kind: 'room'|'master' = 'room', area?: string) {
     this.stopPreview();
-    this.editorRevision=this.data.revision; this.dialogError=''; this.deviceQuery=''; this.deviceFilter='room'; this.confirmDelete=false;
+    this.editorRevision=this.data.revision; this.dialogError=''; this.deviceQuery=''; this.confirmDelete=false;
     try {
       this.draft=scene?structuredClone(scene):{id:createSceneId(),name:'',kind,icon:kind==='master'?'mdi:home':'mdi:sofa',area_id:kind==='room'?(area || (this.filter.startsWith('area:')?this.filter.slice(5):this.data.areas[0]?.id || '')):undefined,targets:kind==='room'?{}:undefined,children:kind==='master'?[]:undefined,transition:2,off_mode:'none'};
     } catch(e) { this.error=`Could not open the scene editor: ${errorText(e)}`; }
@@ -98,7 +98,7 @@ export class SmartySceneDesigner extends LitElement {
   private closeEditor() { if(!this.busy) { this.stopPreview(); this.draft=null; this.dialogError=''; } }
   private edit(patch: Partial<Scene>) {
     if(this.busy) return;
-    if(patch.area_id !== undefined && patch.area_id !== this.draft?.area_id) { this.stopPreview(); this.deviceQuery=''; this.deviceFilter='room'; }
+    if(patch.area_id !== undefined && patch.area_id !== this.draft?.area_id) { this.stopPreview(); this.deviceQuery=''; patch={...patch,device_filter:{areas:[patch.area_id],selection:'all'}}; }
     this.draft={...this.draft!,...patch}; this.dialogError='';
     if(this.liveEdit && patch.targets) this.preview.update(this.draft.targets || {});
   }
@@ -269,9 +269,16 @@ export class SmartySceneDesigner extends LitElement {
       return html`<label class="room-select"><span>${icon(roomIcon(area.name))}${area.name}</span><select aria-label=${`Scene for ${area.name}`} .value=${selected} @change=${(e:Event)=>{const value=(e.target as HTMLSelectElement).value;this.edit({children:[...(scene.children||[]).filter(id=>!options.some(s=>s.id===id)),...(value?[value]:[])]});}}><option value="">${options.length?'Leave unchanged':'Create a room scene first'}</option>${options.map(s=>html`<option value=${s.id} ?selected=${selected===s.id}>${s.name}</option>`)}</select></label>`;
     })}<div class="inline-note">Master scenes use the latest saved version of each room scene. Editing a room scene automatically updates every master that uses it.</div></section>`;
   }
+  private renderDeviceFilters(scene: Scene, filters: DeviceFilter) {
+    const rooms=[...this.data.areas,{id:'',name:'No room'}];
+    for(const id of filters.areas || []) if(!rooms.some(room=>room.id===id)) rooms.push({id,name:`Missing room (${id})`});
+    const label=filters.areas===null?'All rooms':filters.areas.length===1?rooms.find(room=>room.id===filters.areas![0])!.name:`${filters.areas.length} rooms`;
+    return html`<details class="device-room-filter" @toggle=${(e:Event)=>{const menu=e.currentTarget as HTMLDetailsElement;if(menu.open)menu.querySelector('.device-filter-menu')?.scrollIntoView({block:'nearest'});}}><summary aria-label="Filter devices">${icon(mdiHomeOutline)}<span>${label}</span><span aria-hidden="true">▾</span></summary><div class="device-filter-menu"><label class="field"><span>Show devices</span><select aria-label="Device selection filter" .value=${filters.selection} @change=${(e:Event)=>this.edit({device_filter:{...filters,selection:(e.target as HTMLSelectElement).value as DeviceFilter['selection']}})}>${[['all','All devices'],['selected','Selected'],['unselected','Unselected'],['unavailable','Unavailable']].map(([value,label])=>html`<option value=${value} ?selected=${filters.selection===value}>${label}</option>`)}</select></label><strong>Rooms</strong><label class="device-room-option"><input type="checkbox" aria-label="Show devices from all rooms" .checked=${filters.areas===null} @change=${(e:Event)=>this.edit({device_filter:{...filters,areas:(e.target as HTMLInputElement).checked?null:[]}})}>All rooms</label><div class="device-room-options">${rooms.map(room=>html`<label class="device-room-option"><input type="checkbox" aria-label=${`Show devices from ${room.name}`} .checked=${filters.areas===null||filters.areas.includes(room.id)} @change=${(e:Event)=>{const chosen=filters.areas===null?rooms.map(room=>room.id):filters.areas;this.edit({device_filter:{...filters,areas:(e.target as HTMLInputElement).checked?[...new Set([...chosen,room.id])]:chosen.filter(id=>id!==room.id)}});}}>${room.name}</label>`)}</div><button class="text-button" @click=${(e:Event)=>{(e.currentTarget as HTMLElement).closest('details')!.open=false;}}>Done</button></div></details>`;
+  }
   private renderRoomEditor(scene: Scene) {
-    const devices=filterSceneDevices(this.data,scene,this.deviceFilter,this.deviceQuery);
-    return html`<section class="form-section"><div class="live-edit ${this.liveEdit?'enabled':''}"><label><input type="checkbox" .checked=${this.liveEdit} @change=${(e:Event)=>this.toggleLiveEdit((e.target as HTMLInputElement).checked)}>Live Edit</label><p>${this.demo?'Preview changes on simulated lights.':'Apply changes to selected lights as you edit.'} Lights keep their last preview when you turn this off or close the editor.</p></div><div class="row spread"><div><h3>Lights</h3><p class="muted small" style="margin-top:6px">${Object.keys(scene.targets||{}).length} selected · Unselected lights stay unchanged.</p></div><button class="text-button small" @click=${()=>{const targets={...scene.targets};for(const id of Object.keys(targets)){const light=this.data.lights.find(l=>l.entity_id===id);if(light&&!['unavailable','unknown'].includes(light.state))targets[id]=this.capture(light);}this.edit({targets});}}>Use current states</button></div><div class="device-filters"><select aria-label="Filter devices" .value=${this.deviceFilter} @change=${(e:Event)=>this.deviceFilter=(e.target as HTMLSelectElement).value}>${[['room','This room'],['all','All rooms'],['selected','Selected'],['unselected','Unselected'],['unavailable','Unavailable']].map(([value,label])=>html`<option value=${value} ?selected=${this.deviceFilter===value}>${label}</option>`)}<optgroup label="Rooms">${this.data.areas.map(area=>html`<option value=${`area:${area.id}`} ?selected=${this.deviceFilter===`area:${area.id}`}>${area.name}</option>`)}</optgroup></select><label class="search">${icon(mdiMagnify)}<input type="search" aria-label="Search devices" placeholder="Search devices" .value=${this.deviceQuery} @input=${(e:Event)=>this.deviceQuery=(e.target as HTMLInputElement).value}></label></div><div class="device-filter-summary"><span role="status">${devices.length} shown · ${Object.keys(scene.targets||{}).length} selected</span>${this.deviceQuery||this.deviceFilter!=='room'?html`<button class="text-button small" @click=${()=>{this.deviceQuery='';this.deviceFilter='room';}}>Reset filters</button>`:nothing}</div><div class="light-list">${repeat(devices,row=>row.light.entity_id,({light,missing})=>missing?html`<div class="light-row"><span class="grow">${light.entity_id}<small>Missing light — remove or restore this device.</small></span><button aria-label=${`Remove ${light.entity_id}`} @click=${()=>{const targets={...scene.targets};delete targets[light.entity_id];this.edit({targets});}}>Remove</button></div>`:this.renderLight(light,scene.targets?.[light.entity_id]))}</div>${!devices.length?html`<div class="inline-note">No devices found. Try another search or filter. Selected lights stay in this scene.<button class="text-button small" @click=${()=>{this.deviceQuery='';this.deviceFilter='all';}}>Show all devices</button></div>`:nothing}</section>`;
+    const filters=sceneDeviceFilter(scene);
+    const devices=filterSceneDevices(this.data,scene,filters,this.deviceQuery);
+    return html`<section class="form-section"><div class="live-edit ${this.liveEdit?'enabled':''}"><label><input type="checkbox" .checked=${this.liveEdit} @change=${(e:Event)=>this.toggleLiveEdit((e.target as HTMLInputElement).checked)}>Live Edit</label><p>${this.demo?'Preview changes on simulated lights.':'Apply changes to selected lights as you edit.'} Lights keep their last preview when you turn this off or close the editor.</p></div><div class="row spread"><div><h3>Lights</h3><p class="muted small" style="margin-top:6px">${Object.keys(scene.targets||{}).length} selected · Unselected lights stay unchanged.</p></div><button class="text-button small" @click=${()=>{const targets={...scene.targets};for(const id of Object.keys(targets)){const light=this.data.lights.find(l=>l.entity_id===id);if(light&&!['unavailable','unknown'].includes(light.state))targets[id]=this.capture(light);}this.edit({targets});}}>Use current states</button></div><div class="device-filters">${this.renderDeviceFilters(scene,filters)}<label class="search">${icon(mdiMagnify)}<input type="search" aria-label="Search devices" placeholder="Search devices" .value=${this.deviceQuery} @input=${(e:Event)=>this.deviceQuery=(e.target as HTMLInputElement).value}></label></div><div class="device-filter-summary"><span role="status">${devices.length} shown · ${Object.keys(scene.targets||{}).length} selected</span><span>Filters saved with scene</span></div><div class="light-list">${repeat(devices,row=>row.light.entity_id,({light,missing})=>missing?html`<div class="light-row"><span class="grow">${light.entity_id}<small>Missing light — remove or restore this device.</small></span><button aria-label=${`Remove ${light.entity_id}`} @click=${()=>{const targets={...scene.targets};delete targets[light.entity_id];this.edit({targets});}}>Remove</button></div>`:this.renderLight(light,scene.targets?.[light.entity_id]))}</div>${!devices.length?html`<div class="inline-note">No devices found. Try another search or filter. Selected lights stay in this scene.<button class="text-button small" @click=${()=>{this.deviceQuery='';this.edit({device_filter:{areas:null,selection:'all'}});}}>Show all devices</button></div>`:nothing}</section>`;
   }
   private renderLight(light: Light, target?: Target) {
     const modes=light.attributes.supported_color_modes || [];

@@ -95,6 +95,17 @@ class MatchingTests(unittest.TestCase):
 
 
 class ValidationTests(unittest.TestCase):
+    def test_device_filter_is_preserved_and_validated(self):
+        filters = {"areas":["living","bedroom","living",""], "selection":"selected"}
+        scene = room(device_filter=filters)
+        self.assertEqual(scene["device_filter"], {"areas":["living","bedroom",""],"selection":"selected"})
+        self.assertEqual(filters["areas"], ["living","bedroom","living",""])
+        for areas in (None, []):
+            self.assertEqual(room(device_filter={"areas":areas,"selection":"all"})["device_filter"]["areas"], areas)
+        for invalid in (None, {}, {"areas":"living","selection":"all"}, {"areas":[1],"selection":"all"}, {"areas":[],"selection":"bad"}):
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                room(device_filter=invalid)
+
     def test_normalizes_off_and_whitespace(self):
         scene=m.validate_scene({**room(),"name":"  Cozy  ","targets":{"light.lamp":{"state":"off","brightness":100}}})
         self.assertEqual(scene["name"],"Cozy")

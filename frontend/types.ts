@@ -1,5 +1,6 @@
 export type Target = { state: 'on' | 'off'; brightness?: number; color_temp_kelvin?: number; hs_color?: [number, number] };
-export type Scene = { id: string; name: string; kind: 'room' | 'master'; icon: string; area_id?: string; targets?: Record<string, Target>; children?: string[]; transition: number; off_mode: 'none' | 'lights_off' | 'scene'; off_scene_id?: string };
+export type DeviceFilter = { areas: string[] | null; selection: 'all' | 'selected' | 'unselected' | 'unavailable' };
+export type Scene = { id: string; name: string; kind: 'room' | 'master'; icon: string; area_id?: string; targets?: Record<string, Target>; children?: string[]; transition: number; off_mode: 'none' | 'lights_off' | 'scene'; off_scene_id?: string; device_filter?: DeviceFilter };
 export type Light = { entity_id: string; name: string; area_id?: string | null; state: string; attributes: { friendly_name?: string; brightness?: number; color_temp_kelvin?: number; hs_color?: [number, number]; color_mode?: string; supported_color_modes?: string[]; min_color_temp_kelvin?: number; max_color_temp_kelvin?: number } };
 export type Status = { state: 'on' | 'off' | 'unavailable'; matched: number; total: number; unit: string; available_lights?: number; unavailable_entities?: string[] };
 export type Snapshot = { revision: number; scenes: Scene[]; areas: { id: string; name: string; icon?: string | null }[]; lights: Light[]; statuses: Record<string, Status>; entity_ids: Record<string, Record<string, string>> };
