@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.16
+
+Add Duplicate to room and master scene cards. Enter a new name to create an independent copy with the same settings, switch action, and device filters. Master copies retain their room scene references. Cancelling creates nothing, and duplication does not activate lights.
+
 ## 0.1.15
 
 Add device search and a room checklist beside it in the scene editor. Select multiple rooms, all rooms, or devices without a room, and narrow the list to selected, unselected, or unavailable lights. Room and device filter choices are saved with each scene and restored when reopened. Filtering preserves selected lights and does not trigger Live Edit. Missing saved devices remain searchable and removable.
