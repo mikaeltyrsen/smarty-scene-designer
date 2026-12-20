@@ -1,5 +1,13 @@
 # Verification
 
+## 0.1.17
+
+The production build passed strict TypeScript checks, 27 frontend tests, 26 model tests and 14 isolated Home Assistant runtime tests. Nested scene coverage includes shared descendants, conflicting targets, circular references, status, offline lights, transitions, switch actions, deleting referenced scenes and preserving links across reloads and older editor saves.
+
+Tested the production panel in Chrome at 1080 × 810 and 375 × 720 with simulated devices. Added a room scene to another, saved, reloaded, activated, checked the combined status, and removed the link. Also tested a room with only included scenes and rejection of an empty scene. A simulated Home Assistant connection verified that the picker waits for a compatible backend, saving sends scene IDs without device commands, Live Edit previews only direct targets, and unlinking sends an explicit empty list.
+
+## Earlier versions
+
 Verified on November 30, 2026.
 
 ## Automated

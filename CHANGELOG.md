@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.17
+
+Room scenes can now include other saved room scenes alongside lights, or use only included scenes. The editor groups choices by room and shows which lights come from each selection. Activation, matching and switch actions use the latest saved settings. Shared scenes run once. The editor and integration reject circular links and conflicting lights. Live Edit previews only lights selected directly.
+
 ## 0.1.16
 
 Add Duplicate to room and master scene cards. Enter a new name to create an independent copy with the same settings, switch action, and device filters. Master copies retain their room scene references. Cancelling creates nothing, and duplication does not activate lights.

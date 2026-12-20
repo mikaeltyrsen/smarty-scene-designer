@@ -77,7 +77,7 @@ class SceneManager:
             device = devices.async_get(record.device_id) if record and record.device_id else None
             area_id = (record.area_id if record else None) or (device.area_id if device else None)
             lights.append({"entity_id": entity_id, "name": state["attributes"].get("friendly_name", entity_id), "area_id": area_id, **state})
-        return {"revision": self.revision, "scenes": list(self.scenes.values()),
+        return {"revision": self.revision, "scenes": list(self.scenes.values()), "supports_room_children": True,
                 "areas": [{"id": area.id, "name": area.name, "icon": area.icon} for area in areas.async_list_areas()],
                 "lights": lights,
                 "statuses": {sid: scene_status(scene, self.scenes, states) for sid, scene in self.scenes.items()},
@@ -89,8 +89,12 @@ class SceneManager:
         async with self.lock:
             if revision != self.revision:
                 raise ValueError("Scenes changed in another window. Reload before saving your edits.")
+            scene_id = raw.get("id") if isinstance(raw, dict) else None
+            old = self.scenes.get(scene_id) if isinstance(scene_id, str) else None
+            # Older room editors omit children. Only an explicit [] clears existing links.
+            if old and old["kind"] == "room" and old.get("children") and "children" not in raw:
+                raw = {**raw, "children": old["children"]}
             scene = validate_scene(raw)
-            old = self.scenes.get(scene["id"])
             if old and old["kind"] != scene["kind"]:
                 raise ValueError("A scene's type cannot be changed")
             if scene["kind"] == "room":
@@ -127,7 +131,7 @@ class SceneManager:
         scene = self.scenes.get(scene_id)
         if not scene:
             raise HomeAssistantError("This scene no longer exists")
-        # Resolve each child at activation time, so master scenes always use current edits.
+        # Resolve included rooms at activation time so their latest edits are applied.
         targets = self.available_targets(scene)
         await self.hass.services.async_call("scene", "apply", {"entities": targets, "transition": scene["transition"] if transition is None else transition}, blocking=True, context=context)
 

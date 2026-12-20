@@ -8,11 +8,12 @@ A Home Assistant integration with independent room scenes, whole-home master sce
 
 ## What it does
 
-- **Room scenes:** select lights, capture their current settings, or set on/off, brightness, white temperature, and color. Unselected lights and attributes stay unchanged.
+- **Room scenes** let you select lights, capture their current settings, or set on/off, brightness, white temperature, and color.
+- **Included scenes** let a room scene run other saved room scenes, with or without lights of its own. Later changes to an included scene carry through automatically.
 - **Duplicate scenes:** use the copy icon on a room or master scene and enter a new name. The copy preserves settings, switch behavior, and device filters without changing lights.
 - **Device filtering:** search the scene editor by device name, entity ID, or room. Choose multiple rooms from the checklist beside search, then filter selected/unselected devices or unavailable lights. Room and device filter selections are saved with each scene and restored when reopened. Hidden selections stay in the scene.
-- **Master scenes:** pick one room scene per room. Masters reference the latest saved room scenes; omitted rooms stay unchanged. The master's transition applies across its selected rooms.
-- **Live Edit:** opt in while editing a room scene to preview on/off, brightness, color, and temperature on the selected lights. Starts off for each editor session. Lights keep their last preview when you disable it or close the editor.
+- **Master scenes** let you pick one scene per room. Each choice also runs the scenes it includes. The master's transition applies to all of those lights.
+- **Live Edit** previews on/off, brightness, color, and temperature only on lights you select directly. It starts off for each editor session. Lights keep their last preview when you disable it or close the editor.
 - **Live matching:** each scene gets a binary sensor that follows the actual lights, including manual changes. Masters show how many room scenes match.
 - **Optional switches:** create a switch by choosing an off action: turn the included lights off, or activate another saved scene. Switching on applies the scene; switch state reflects the actual lights.
 - **Native appearance:** automatically follows Home Assistant’s theme and light/dark mode. Responsive panel with one dropdown for scene types, active scenes, and individual rooms, plus search, editing, and deletion.
@@ -57,6 +58,12 @@ Assign lights to rooms under Home Assistant **Areas**. Smarty Scenes discovers t
 
 ## Example
 
+To have a bedroom scene also run a bathroom scene, save the bathroom scene first. Edit **Bedroom → Good night**, keep the bedroom lights selected, then choose **Included scenes → Add a scene… → Bathroom → Good night**. Select **Save scene**. Activate the bedroom scene to apply both rooms together with the bedroom transition. You can still run the bathroom scene independently.
+
+Remove a link with the × beside its name and save. The included scene remains available in its own room. Before downgrading to an older version, remove all links from room scenes and give each room scene at least one direct light. Older versions cannot read these links.
+
+For a whole-home routine, you can also create a master scene.
+
 ```text
 Living room: Relax · Cozy · Good night
 Bedroom:     Relax · Cozy · Good night
@@ -78,7 +85,7 @@ switch.smarty_living_room_cozy              # only with an off action
 
 Home Assistant may suffix entity IDs to avoid collisions. Exact IDs appear in the scene editor after saving. IDs remain stable when scene names change, and can be renamed through HA's entity settings.
 
-Both room and master scenes are native `scene.*` entities. A master resolves its child definitions and applies their combined states; it does not maintain copies or generate scripts. Automations can call `scene.turn_on` on either kind.
+Both room and master scenes are native `scene.*` entities. Automations can call `scene.turn_on` on either kind. The integration looks up all included scenes by ID and applies their combined settings in one operation. An included scene's own switch action runs only when you switch that scene off separately.
 
 ## What “matching” means
 
@@ -97,7 +104,7 @@ A scene is Active when at least one light is available and every available light
 
 Only explicitly saved attributes are checked. A light with unspecified brightness can match at any brightness. Hue is ignored for near-white colors. Multiple scenes can match simultaneously; there is no forced “one active scene” state. During a light transition, matching may remain off until devices report their final settings. Device capability limits and color conversion can affect matching.
 
-To prevent conflicting instructions, a master cannot include two scenes for one room or multiple room scenes targeting the same light entity. Group light entities are supported as ordinary lights, but group membership is not expanded: avoid combining a group and its individual members in the same master.
+A scene cannot include itself, even indirectly. A light can have only one set of instructions in a combined scene. If two branches include the same saved scene, its lights apply once. If two different scenes target the same light, remove the overlap before saving. Avoid combining a light group and its individual members, since Home Assistant exposes the group as a separate light entity.
 
 A switch's off action is a device action, not a forced status override. If that action leaves settings which still match the scene, its switch can remain on. An all-off scene cannot use “turn included lights off” as its own off action.
 

@@ -105,6 +105,60 @@ class RuntimeTests(unittest.IsolatedAsyncioTestCase):
         await self.manager.async_delete("cozy",4)
         self.assertEqual(self.manager.scenes,{})
 
+    async def test_nested_rooms_apply_latest_targets_once_with_parent_transition(self):
+        bedroom = ar.async_get(self.hass).async_create("Bedroom")
+        self.hass.states.async_set("light.bed", "on")
+        bed = {**self.raw, "id": "bed", "name": "Bed", "area_id": bedroom.id, "transition": 5,
+               "targets": {"light.bed": {"state": "on"}}, "children": ["cozy"]}
+        suite = {**bed, "id": "suite", "name": "Suite", "transition": 6, "targets": {}, "children": ["bed"]}
+        master = {"id": "home", "name": "Home", "kind": "master", "children": ["suite", "cozy"],
+                  "transition": 7, "off_mode": "lights_off"}
+        for revision, scene in enumerate((self.raw, bed, suite, master)):
+            await self.manager.async_save(scene, revision)
+        self.assertEqual(self.calls, [])
+        self.assertTrue(self.manager.snapshot()["supports_room_children"])
+        self.assertEqual(self.manager.status("suite")["matched"], 2)
+        self.assertEqual(self.manager.status("home")["matched"], 2)
+        updated = {**self.raw, "name": "Reading", "targets": {"light.test_lamp": {"state": "on", "brightness": 10}}}
+        await self.manager.async_save(updated, 4)
+        for scene in (bed, suite, master):
+            sid = scene["id"]
+            self.assertEqual(self.manager.status(sid)["state"], "off")
+            await self.manager.async_activate(sid)
+            self.assertEqual(self.calls[-1].data["entities"], {**bed["targets"], **updated["targets"]})
+            self.assertEqual(self.calls[-1].data["transition"], scene["transition"])
+            await self.manager.async_turn_off(sid)
+            self.assertCountEqual(self.calls[-1].data["entity_id"], ["light.bed", "light.test_lamp"])
+            self.assertEqual(self.calls[-1].data["transition"], scene["transition"])
+        self.assertEqual(len(self.calls), 6)
+        self.hass.states.async_set("light.test_lamp", "unavailable")
+        self.assertEqual(self.manager.status("suite")["state"], "on")
+        self.assertEqual(self.manager.status("home")["unavailable_entities"], ["light.test_lamp"])
+        await self.manager.async_activate("home")
+        self.assertEqual(self.calls[-1].data["entities"], bed["targets"])
+        await self.manager.async_turn_off("suite")
+        self.assertEqual(self.calls[-1].data["entity_id"], ["light.bed"])
+
+    async def test_room_links_survive_legacy_edits_and_reload_until_explicit_removal(self):
+        self.hass.states.async_set("light.desk", "on")
+        parent = {**self.raw, "id": "reading", "name": "Reading", "targets": {"light.desk": {"state": "on"}}}
+        await self.manager.async_save(self.raw, 0)
+        await self.manager.async_save({**parent, "children": ["cozy"]}, 1)
+        await self.manager.async_save(parent, 2)
+        self.assertNotIn("children", parent)
+        other = SceneManager(self.hass, self.entry)
+        await other.async_load()
+        self.assertEqual(other.scenes["reading"]["children"], ["cozy"])
+        self.assertEqual(other.status("reading")["total"], 2)
+        with self.assertRaisesRegex(ValueError, "Reading"):
+            await other.async_delete("cozy", 3)
+        with self.assertRaisesRegex(ValueError, "same light"):
+            await other.async_save({**self.raw, "targets": parent["targets"]}, 3)
+        self.assertEqual(other.revision, 3)
+        await other.async_save({**parent, "children": []}, 3)
+        await other.async_delete("cozy", 4)
+        self.assertEqual(other.status("reading")["total"], 1)
+
     async def test_no_reachable_lights_reports_error_without_sending_commands(self):
         await self.manager.async_save(self.raw,0)
         self.hass.states.async_set("light.test_lamp","unavailable")
@@ -149,9 +203,12 @@ class RuntimeTests(unittest.IsolatedAsyncioTestCase):
     async def test_alternate_off_scene_skips_offline_lights(self):
         self.hass.states.async_set("light.offline","unknown")
         await self.manager.async_save({**self.raw,"id":"night","name":"Night","off_mode":"none","targets":{"light.test_lamp":{"state":"off"},"light.offline":{"state":"off"}}},0)
-        await self.manager.async_save({**self.raw,"off_mode":"scene","off_scene_id":"night"},1)
+        await self.manager.async_save({**self.raw, "id": "sleep", "name": "Sleep", "off_mode": "none",
+                                      "targets": {}, "children": ["night"], "transition": 5}, 1)
+        await self.manager.async_save({**self.raw,"off_mode":"scene","off_scene_id":"sleep"},2)
         await self.manager.async_turn_off("cozy")
         self.assertEqual(self.calls[-1].data["entities"],{"light.test_lamp":{"state":"off"}})
+        self.assertEqual(self.calls[-1].data["transition"], 5)
 
     async def test_failed_persistence_does_not_publish(self):
         with patch.object(self.manager.store,"async_save",side_effect=OSError("disk full")):

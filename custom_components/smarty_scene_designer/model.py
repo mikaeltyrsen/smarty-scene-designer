@@ -35,6 +35,19 @@ def validate_scene(raw):
         icon = "mdi:palette"
     result = {"id": scene_id, "name": name.strip(), "kind": kind, "icon": icon,
               "transition": number(raw.get("transition", 1), 0, 60, "Transition")}
+    children = raw.get("children", [])
+    if not isinstance(children, list) or len(children) > 100:
+        raise ValueError("Choose up to 100 room scenes")
+    if any(not isinstance(child, str) or not ID_PATTERN.fullmatch(child) for child in children):
+        raise ValueError("Invalid room scene ID")
+    if len(set(children)) != len(children):
+        raise ValueError("A room scene may only be selected once")
+    if scene_id in children:
+        raise ValueError("A scene cannot include itself")
+    if children:
+        result["children"] = children[:]
+    elif kind == "master":
+        raise ValueError("Choose at least one room scene")
     if kind == "room":
         area_id = raw.get("area_id")
         if not isinstance(area_id, str) or not area_id or len(area_id) > 120:
@@ -49,9 +62,11 @@ def validate_scene(raw):
                 raise ValueError("Invalid device filter rooms")
             result["device_filter"] = {"areas": list(dict.fromkeys(areas)) if areas is not None else None,
                                        "selection": filters["selection"]}
-        targets = raw.get("targets")
-        if not isinstance(targets, dict) or not 1 <= len(targets) <= 200:
-            raise ValueError("Choose between 1 and 200 lights")
+        targets = raw.get("targets", {})
+        if not isinstance(targets, dict) or len(targets) > 200:
+            raise ValueError("Choose up to 200 lights")
+        if not targets and not children:
+            raise ValueError("Choose at least one light or room scene")
         result["targets"] = {}
         for entity_id, target in targets.items():
             if not isinstance(entity_id, str) or not LIGHT_PATTERN.fullmatch(entity_id) or not isinstance(target, dict) or target.get("state") not in ("on", "off"):
@@ -70,13 +85,6 @@ def validate_scene(raw):
                         raise ValueError("Color needs hue and saturation")
                     clean["hs_color"] = [number(hs[0], 0, 360, "Hue"), number(hs[1], 0, 100, "Saturation")]
             result["targets"][entity_id] = clean
-    else:
-        children = raw.get("children")
-        if not isinstance(children, list) or not 1 <= len(children) <= 100 or any(not isinstance(child, str) for child in children):
-            raise ValueError("Choose at least one room scene")
-        if len(set(children)) != len(children):
-            raise ValueError("A room scene may only be selected once")
-        result["children"] = children[:]
     off_mode = raw.get("off_mode", "none")
     if off_mode not in ("none", "lights_off", "scene"):
         raise ValueError("Invalid switch off action")
@@ -90,7 +98,7 @@ def validate_scene(raw):
 
 
 def validate_collection(scenes):
-    """Reject dangling references, nested masters, shared lights, and duplicate names."""
+    """Validate each scene against the full collection, including edits to its children."""
     if len(scenes) > 500:
         raise ValueError("A maximum of 500 scenes is supported")
     names = set()
@@ -99,31 +107,52 @@ def validate_collection(scenes):
         if key in names:
             raise ValueError("A scene with that name already exists in this room")
         names.add(key)
-        if scene["kind"] == "master":
-            areas, entities = set(), set()
-            for child_id in scene["children"]:
-                child = scenes.get(child_id)
-                if not child or child["kind"] != "room":
-                    raise ValueError("Master scenes must reference existing room scenes")
-                if child["area_id"] in areas:
-                    raise ValueError("Select only one scene per room")
-                areas.add(child["area_id"])
-                if entities.intersection(child["targets"]):
-                    raise ValueError("Selected room scenes control the same light")
-                entities.update(child["targets"])
+        targets = _collect_targets(scene, scenes)
         if scene["off_mode"] == "scene" and scene["off_scene_id"] not in scenes:
             raise ValueError("The switch off scene no longer exists")
-        if scene["off_mode"] == "lights_off" and all(t["state"] == "off" for t in resolve_targets(scene, scenes).values()):
+        if scene["off_mode"] == "lights_off" and all(t["state"] == "off" for t in targets.values()):
             raise ValueError("An all-off scene needs a different off scene or no switch")
 
 
+def _collect_targets(scene, scenes):
+    """Collect targets for read-only use, visiting each included scene once."""
+    if not scene.get("children"):
+        return scene["targets"]
+    targets = {}
+    path, visited = set(), set()
+
+    def visit(current):
+        scene_id = current["id"]
+        if scene_id in path:
+            raise ValueError("A scene cannot include itself through another scene")
+        if scene_id in visited:
+            # A different branch may already include this exact scene.
+            return
+        path.add(scene_id)
+        direct = current.get("targets", {})
+        if not targets.keys().isdisjoint(direct):
+            raise ValueError("Selected room scenes control the same light")
+        targets.update(direct)
+        areas = set()
+        for child_id in current.get("children", ()):
+            child = scenes.get(child_id)
+            if not child or child["kind"] != "room":
+                raise ValueError("Choose existing room scenes to include")
+            if current["kind"] == "master":
+                if child["area_id"] in areas:
+                    raise ValueError("Select only one scene per room")
+                areas.add(child["area_id"])
+            visit(child)
+        path.remove(scene_id)
+        visited.add(scene_id)
+
+    visit(scene)
+    return targets
+
+
 def resolve_targets(scene, scenes):
-    if scene["kind"] == "room":
-        return deepcopy(scene["targets"])
-    result = {}
-    for child_id in scene["children"]:
-        result.update(deepcopy(scenes[child_id]["targets"]))
-    return result
+    """Return an independent set of light instructions for the current definitions."""
+    return deepcopy(_collect_targets(scene, scenes))
 
 
 def target_matches(target, live):
@@ -167,17 +196,20 @@ def light_available(live):
 
 
 def scene_status(scene, scenes, states):
-    targets = resolve_targets(scene, scenes)
-    unavailable = [eid for eid in targets if not light_available(states.get(eid))]
-    reachable = [target_matches(target, states[eid]) is True
-                 for eid, target in targets.items() if eid not in unavailable]
+    targets = _collect_targets(scene, scenes)
+    unavailable = []
+    matched = 0
+    for eid, target in targets.items():
+        live = states.get(eid)
+        if not light_available(live):
+            unavailable.append(eid)
+        elif target_matches(target, live) is True:
+            matched += 1
+    available = len(targets) - len(unavailable)
+    state = "on" if available and matched == available else "off"
+    total, unit = len(targets), "lights"
     if scene["kind"] == "master":
-        checks = [scene_status(scenes[child], scenes, states)["state"] for child in scene["children"]]
-        unit = "rooms"
-    else:
-        checks = ["on" if target_matches(target, states.get(eid)) is True else "off"
-                  for eid, target in targets.items()]
-        unit = "lights"
-    return {"state": "on" if reachable and all(reachable) else "off",
-            "matched": checks.count("on"), "total": len(checks), "unit": unit,
-            "available_lights": len(reachable), "unavailable_entities": unavailable}
+        matched = sum(scene_status(scenes[child], scenes, states)["state"] == "on" for child in scene["children"])
+        total, unit = len(scene["children"]), "rooms"
+    return {"state": state, "matched": matched, "total": total, "unit": unit,
+            "available_lights": available, "unavailable_entities": unavailable}

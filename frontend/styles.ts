@@ -16,5 +16,15 @@ export const styles = css`
   @media(max-width:1180px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}main{padding:28px 24px}.heading-actions{flex-direction:column}.page-heading h1{font-size:25px}.stats{gap:10px}.stat{padding:15px 12px;gap:10px}}
   @media(max-width:760px){.toolbar{padding:0 12px;gap:7px}.brand{font-size:16px}.brand-icon svg{width:25px}.demo-label{display:none}main{padding:25px 16px 40px}.page-heading{align-items:flex-start}.page-heading h1{font-size:24px}.page-heading p{font-size:13px}.heading-actions .outlined{display:none}.heading-actions .primary{padding:0 12px;font-size:13px;white-space:nowrap}.stats{gap:8px}.stat{padding:13px 10px;gap:7px}.stat-value{font-size:20px}.stat-label{font-size:10px}.filterbar{gap:8px}.scene-filter{flex:0 0 42%}.filter-desktop{display:none}.filter-mobile{display:block}.cards{gap:12px}.card-main{padding:16px}.card-heading h3{font-size:16px}.card-meta{font-size:11px}.badge{font-size:10px;padding:4px 6px}.scene-symbol{width:36px;height:36px;border-radius:9px}.scene-symbol svg{width:21px}.card-footer{padding:7px}.card-footer button{font-size:12px}.card-footer .text-button{gap:4px}.swatches span:last-child{font-size:11px}.swatch{width:14px;height:14px}.form-grid{grid-template-columns:1fr}.dialog-content{padding:18px}.dialog-header{padding:17px 18px}.dialog-footer{padding:12px 18px}.light-controls{gap:12px}.toolbar-end{gap:2px}.master-room{flex-wrap:wrap}.settings-row{gap:12px}.settings-row>span{font-size:12px}}
   @media(max-width:420px){.cards{grid-template-columns:1fr}.page-heading{gap:10px}.heading-actions .primary{font-size:12px}.room-select{grid-template-columns:1fr;gap:8px}.light-controls{grid-template-columns:1fr}.settings-section{padding:18px}}
+  .included-scenes select{width:100%;cursor:pointer;margin-top:12px;font-size:14px}
+  .included-row,.included-note{display:flex;align-items:center;gap:10px;overflow-wrap:anywhere;font-size:13px}
+  .included-row{border:1px solid var(--sd-border);border-radius:8px;margin-top:8px;padding:3px 4px 3px 13px}
+  .included-row:first-child{margin-top:12px}
+  .included-row>svg{color:var(--sd-primary);width:20px}
+  .included-row button{min-height:44px;width:44px;color:var(--sd-muted)}
+  .included-note{font-size:12px;gap:6px;color:var(--sd-muted);margin-top:10px}
+  .included-note svg{width:16px;height:16px}
+  .included-scenes .error{margin:12px 0 0;font-size:13px}
+  .dialog-content .error{overflow-wrap:anywhere}
   @media(prefers-reduced-motion:reduce){*{transition:none!important}button:active:not(:disabled){scale:1}dialog::backdrop{backdrop-filter:none}}
 `;

@@ -9,7 +9,9 @@ spec.loader.exec_module(m)
 
 
 def room(sid="cozy", area="living", targets=None, **kwargs):
-    return m.validate_scene({"id": sid, "name": sid, "kind": "room", "area_id": area, "targets": targets or {"light.lamp": {"state": "on", "brightness": 100, "color_temp_kelvin": 2700}}, **kwargs})
+    if targets is None:
+        targets = {"light.lamp": {"state": "on", "brightness": 100, "color_temp_kelvin": 2700}}
+    return m.validate_scene({"id": sid, "name": sid, "kind": "room", "area_id": area, "targets": targets, **kwargs})
 
 
 def live(state="on", **attrs):
@@ -93,8 +95,71 @@ class MatchingTests(unittest.TestCase):
         s=room(); targets=m.resolve_targets(s,{s["id"]:s});targets["light.lamp"]["brightness"]=1
         self.assertEqual(s["targets"]["light.lamp"]["brightness"],100)
 
+    def test_shared_descendants_count_once_but_master_counts_its_selected_rooms(self):
+        bath = room("bath", "bath", {"light.bath": {"state": "on"}})
+        bed = room("bed", "bed", {"light.bed": {"state": "off"}}, children=["bath"])
+        suite = room("suite", "bed", {}, children=["bed", "bath"])
+        master = m.validate_scene({"id": "home", "name": "Home", "kind": "master", "children": ["bath", "suite"]})
+        scenes = {s["id"]: s for s in (bath, bed, suite, master)}
+        m.validate_collection(scenes)
+        self.assertEqual(suite["targets"], {})
+        self.assertEqual(m.resolve_targets(master, scenes), {**bed["targets"], **bath["targets"]})
+        states = {"light.bed": live("off"), "light.bath": live("unavailable")}
+        self.assertEqual(m.scene_status(suite, scenes, states), {
+            "state": "on", "matched": 1, "total": 2, "unit": "lights",
+            "available_lights": 1, "unavailable_entities": ["light.bath"],
+        })
+        self.assertEqual(m.scene_status(master, scenes, states), {
+            "state": "on", "matched": 1, "total": 2, "unit": "rooms",
+            "available_lights": 1, "unavailable_entities": ["light.bath"],
+        })
+        states["light.bath"] = live("off")
+        self.assertEqual(m.scene_status(master, scenes, states)["state"], "off")
+        bath["targets"]["light.bath"]["state"] = "off"
+        self.assertEqual(m.scene_status(master, scenes, states)["matched"], 2)
+
 
 class ValidationTests(unittest.TestCase):
+    def test_room_children_are_optional_but_an_empty_room_is_invalid(self):
+        self.assertNotIn("children", room())
+        raw = {"id": "suite", "name": "Suite", "kind": "room", "area_id": "bed", "children": ["bath"]}
+        self.assertEqual(m.validate_scene(raw)["targets"], {})
+        for children in ([], None, "bath", [1], [""], ["suite"], ["bath", "bath"], [str(i) for i in range(101)]):
+            with self.subTest(children=children), self.assertRaises(ValueError):
+                m.validate_scene({**raw, "children": children})
+
+    def test_room_children_must_exist_and_be_rooms(self):
+        master = m.validate_scene({"id": "home", "name": "Home", "kind": "master", "children": ["cozy"]})
+        for child in ("missing", "home"):
+            with self.subTest(child=child), self.assertRaisesRegex(ValueError, "existing room"):
+                m.validate_collection({"cozy": room(children=[child]), "home": master})
+
+    def test_nested_room_cycle(self):
+        scenes = {sid: room(sid, targets={}, children=[child])
+                  for sid, child in (("a", "b"), ("b", "c"), ("c", "a"))}
+        with self.assertRaisesRegex(ValueError, "include itself"):
+            m.validate_collection(scenes)
+
+    def test_transitive_light_conflicts_in_room_and_master(self):
+        scenes = {"cozy": room(), "suite": room("suite", "bed", {}, children=["cozy"]),
+                  "other": room("other", "bath")}
+        m.validate_collection(scenes)
+        for parent in (
+            room("parent", children=["suite"]),
+            room("parent", targets={}, children=["suite", "other"]),
+            m.validate_scene({"id": "parent", "name": "Home", "kind": "master", "children": ["suite", "other"]}),
+        ):
+            with self.subTest(parent=parent), self.assertRaisesRegex(ValueError, "same light"):
+                m.validate_collection({**scenes, "parent": parent})
+
+    def test_lights_off_validation_includes_descendants(self):
+        parent = room("parent", targets={"light.other": {"state": "off"}}, children=["cozy"], off_mode="lights_off")
+        scenes = {"parent": parent, "cozy": room()}
+        m.validate_collection(scenes)
+        scenes["cozy"] = room(targets={"light.lamp": {"state": "off"}})
+        with self.assertRaisesRegex(ValueError, "all-off"):
+            m.validate_collection(scenes)
+
     def test_device_filter_is_preserved_and_validated(self):
         filters = {"areas":["living","bedroom","living",""], "selection":"selected"}
         scene = room(device_filter=filters)

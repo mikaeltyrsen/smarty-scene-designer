@@ -15,6 +15,14 @@ test('a room copy requires a new name and keeps settings independent of the orig
   assert.equal(source.name,'Cozy');
 });
 
+test('a room copy can remove an included scene without unlinking the original',()=>{
+  const source={id:'bed',name:'Night',kind:'room',area_id:'bedroom',targets:{'light.lamp':{state:'off'}},children:['bath']};
+  const copy=createSceneCopy(source,'new-bed');
+  assert.deepEqual(copy.children,['bath']);
+  copy.children.pop();
+  assert.deepEqual(source.children,['bath']);
+});
+
 test('a master copy preserves room scene references without sharing the selection array',()=>{
   const source={id:'master',name:'Evening',kind:'master',icon:'mdi:home',transition:2,off_mode:'none',children:['living_cozy','bed_cozy']};
   const copy=createSceneCopy(source,'master-copy');
